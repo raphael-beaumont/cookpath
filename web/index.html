@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Cookpath · Guided cooking</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="benchmark.js"></script>
+    <script defer src="app.js"></script>
+    <script defer src="lab.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <div class="logo">
+          <svg viewBox="0 0 42 42" fill="none" aria-hidden="true">
+            <rect width="42" height="42" rx="14" fill="#15503e" />
+            <g
+              stroke="#f5fbdf"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M9 22h24m-22 0q1 11 10 11t10-11M15 17c-5-5 4-5 0-9m6 9c-5-5 4-5 0-9m6 9c-5-5 4-5 0-9"
+              />
+            </g></svg
+          >Cookpath
+        </div>
+        <nav>
+          <button id="openlab" data-icon="chart" aria-label="Evaluation">
+            Evaluation
+          </button>
+          <button id="recipes" data-icon="grid">Recipes</button
+          ><button id="about" aria-label="How it works" data-icon="info">
+            How it works
+          </button>
+        </nav>
+      </div>
+    </header>
+    <div class="wrap"><p id="error" hidden role="alert"></p></div>
+    <main class="wrap" id="main" hidden>
+      <article>
+        <div class="hero">
+          <img id="photo" alt="" />
+          <div class="caption">
+            <div class="facts" id="facts"></div>
+            <h1 id="name"></h1>
+          </div>
+          <button id="ingredients" data-icon="list">Ingredients</button>
+        </div>
+        <div class="stepbox">
+          <div class="row">
+            <span id="number" class="eyebrow"></span
+            ><button id="steps" data-icon="list">All steps</button>
+          </div>
+          <div class="progress" id="progress"></div>
+          <section aria-live="polite" aria-atomic="true">
+            <h2 id="title"></h2>
+            <p id="instruction"></p>
+          </section>
+          <div class="row" id="tools">
+            <button id="read" data-icon="sound">Read aloud</button
+            ><button id="undo" data-icon="undo" hidden>Undo change</button>
+          </div>
+          <div class="row actions">
+            <button id="prev" class="outline" data-icon="left">Back</button
+            ><button id="next" class="primary"></button>
+          </div>
+        </div>
+      </article>
+      <aside>
+        <div class="row top">
+          <h2><span class="spark" data-icon="star"></span>Kitchen guide</h2>
+          <button
+            id="clear"
+            title="Clear conversation"
+            aria-label="Clear conversation"
+            data-icon="refresh"
+          ></button>
+        </div>
+        <div class="scroll" id="scroll">
+          <div id="welcome">
+            <h3>Need a hand?</h3>
+            <p>
+              Ask about a step or tell me what changed. You’ll see any
+              adjustments before they go into your recipe.
+            </p>
+            <div id="ideas"></div>
+          </div>
+          <div
+            id="messages"
+            role="log"
+            aria-label="Kitchen guide responses"
+            aria-live="polite"
+          ></div>
+        </div>
+        <div class="bottom">
+          <form id="ask">
+            <input
+              type="text"
+              id="question"
+              aria-label="Ask about the recipe"
+              maxlength="320"
+              placeholder="Ask about this recipe…"
+              autocomplete="off"
+            /><button
+              type="button"
+              aria-label="Dictate a question"
+              title="Dictate a question"
+              id="mic"
+              data-icon="mic"
+            ></button
+            ><button
+              class="send"
+              data-icon="up"
+              aria-label="Send question"
+            ></button>
+          </form>
+          <div class="status" id="status"></div>
+        </div>
+      </aside>
+    </main>
+    <footer class="wrap">
+      <span id="saved"></span
+      ><button id="reset" data-icon="refresh">Start again</button>
+    </footer>
+    <div id="lab" class="wrap" hidden>
+      <div class="labhero">
+        <div>
+          <div class="eyebrow">Cookpath &nbsp; / &nbsp; Evaluation</div>
+          <h1 tabindex="-1" id="labtitle">Inside the kitchen guide</h1>
+          <p id="labsubtitle">
+            Explore a recorded test run on two recipes. Select a question to see
+            what happened.
+          </p>
+        </div>
+        <button class="outline" id="leave" data-icon="left">
+          Back to cooking
+        </button>
+      </div>
+      <div id="labtabs" role="group" aria-label="Evaluation section">
+        <button data-tab="retrieval" aria-pressed="true">Search</button>
+        <button data-tab="assistant" aria-pressed="false">Assistant</button>
+        <button data-tab="pipeline" aria-pressed="false">Data quality</button>
+      </div>
+      <div id="analysis"></div>
+      <div class="labnote">
+        <span id="machine"></span
+        ><button id="export" data-icon="down">Export results</button>
+      </div>
+    </div>
+    <dialog id="modal" aria-labelledby="heading">
+      <div class="row">
+        <h2 id="heading"></h2>
+        <button aria-label="Close" id="close" data-icon="x"></button>
+      </div>
+      <div id="detail"></div>
+    </dialog>
+    <noscript>Enable JavaScript to cook with this guide.</noscript>
+  </body>
+</html>

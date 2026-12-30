@@ -1,0 +1,2316 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Recipe Guide</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      background: black;
+      color: white;
+      font: 20px/1.5 Arial, sans-serif;
+      overflow-wrap: anywhere;
+    }
+
+    .screen {
+      max-width: 656px;
+      margin: 0 auto;
+      padding: 28px;
+    }
+
+    h1 {
+      font-size: clamp(26px, 5vw, 34px);
+      line-height: 1.2;
+    }
+
+    #step-number,
+    .help {
+      font-size: 0.85em;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    button {
+      padding: 12px 16px;
+      border: 2px solid white;
+      border-radius: 10px;
+      background: black;
+      color: white;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      color: #999;
+      border-color: #777;
+      cursor: default;
+    }
+
+    button:focus,
+    input:focus,
+    textarea:focus {
+      outline: 4px solid #ffdf60;
+      outline-offset: 3px;
+    }
+
+    .recipe-choice {
+      margin-bottom: 28px;
+    }
+
+    .recipe-choice > button {
+      display: block;
+      width: 100%;
+      margin-bottom: 10px;
+    }
+
+    .recipe-choice span,
+    .recipe-choice small {
+      display: block;
+    }
+
+    .recipe-choice small {
+      margin-top: 6px;
+      font-size: 0.8em;
+    }
+
+    /* Target our media only, not simulator backgrounds. */
+    #step-video,
+    #dish-preview,
+    #post-photo {
+      display: block;
+      width: 100%;
+      max-width: 360px;
+      object-fit: contain;
+      margin: 16px auto;
+      height: auto;
+    }
+
+    #step-video {
+      max-height: 200px;
+    }
+
+    #dish-preview,
+    #post-photo {
+      max-height: 240px;
+    }
+
+    #dish-sharing label {
+      display: block;
+      margin: 16px 0 8px;
+    }
+
+    #dish-sharing input,
+    #dish-sharing textarea {
+      width: 100%;
+      min-width: 0;
+      padding: 10px;
+      font: inherit;
+      color: white;
+      background: black;
+      border: 2px solid white;
+      border-radius: 8px;
+    }
+
+    #dish-sharing textarea {
+      resize: vertical;
+    }
+
+    /* Profile photos appear in a grid. */
+    #gallery-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    #gallery-list button {
+      padding: 6px;
+      min-width: 0;
+      text-align: left;
+    }
+
+    /* Square thumbnails; the full photo appears when opened. */
+    #gallery-list img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      border-radius: 5px;
+    }
+
+    #gallery-list small {
+      display: block;
+      margin-top: 6px;
+      font-size: 0.75em;
+    }
+
+    /* Highlight the currently selected filter. */
+    #profile-filters button[aria-pressed="true"] {
+      border-color: #ffdf60;
+      color: #ffdf60;
+    }
+
+    #post-caption {
+      white-space: pre-wrap;
+    }
+
+    /* Wider windows can show three photos per row. */
+    @media (min-width: 700px) {
+      #gallery-list {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .screen[hidden],
+    .screen [hidden] {
+      display: none !important;
+    }
+    /* Style only our profile editor. */
+#profile-editor label {
+  display: block;
+  margin-bottom: 8px;
+}
+
+#profile-editor input,
+#profile-editor textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 2px solid white;
+  border-radius: 8px;
+  background: black;
+  color: white;
+  font: inherit;
+}
+
+#profile-editor textarea {
+  resize: vertical;
+}
+
+#profile-bio {
+  white-space: pre-wrap;
+}
+
+/* Recipe creator: readable native fields, isolated from simulator controls. */
+#recipe-creator label { display: block; margin: 16px 0 8px; }
+#recipe-creator input, #recipe-creator textarea {
+  display: block; width: 100%; min-width: 0; margin-top: 6px;
+  padding: 10px; border: 2px solid white; border-radius: 8px;
+  background: black; color: white; font: inherit;
+}
+#recipe-creator textarea { resize: vertical; }
+#recipe-creator fieldset { min-width: 0; margin: 20px 0; padding: 16px; border: 1px solid #777; }
+#creator-drafts article { border-top: 1px solid #777; padding: 16px 0; }
+  /* Scope these rules to our editor so simulator backgrounds are unaffected. */
+#recipe-creator .creator-video-preview {
+  display: block; width: 100%; max-width: 360px; max-height: 200px;
+  margin: 12px 0; object-fit: contain;
+}
+#recipe-creator .creator-video-preview[hidden] { display: none; }
+/* Cover photos belong to recipes, separate from step videos and dish posts. */
+#recipe-menu .recipe-cover, #overview-cover, #creator-cover-preview {
+  display: block; width: 100%; max-width: 480px; height: 180px;
+  object-fit: cover; border-radius: 10px; margin: 0 auto 16px;
+}
+#recipe-menu .recipe-cover[hidden], #overview-cover[hidden], #creator-cover-preview[hidden] { display: none; }
+:root{--ink:#183831;--green:#145947;--line:#d5ded6;--soft:#e9f2eb;--muted:#52685f}
+body{background:#f8f7f1;color:var(--ink);font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;padding:0 16px 40px}
+.screen{max-width:690px;padding:clamp(18px,4vw,48px) 0}
+.row,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mark{letter-spacing:-.6px;font-size:21px}
+.mark:before{content:"";display:inline-block;background:var(--green);width:19px;height:19px;border-radius:90% 0 90% 0;margin-right:8px}
+h1,.recipe-choice span{font:normal clamp(33px,5vw,46px)/1.1 Georgia,serif;letter-spacing:-1px;margin:20px 0 16px}
+#recipe-menu h1{margin:42px 0 26px}
+h2{font-size:20px;margin:24px 0 8px}
+button{border:1px solid var(--line);background:white;color:var(--green);font:600 16px/1.25 inherit;font-family:inherit;font-size:16px;font-weight:600;min-height:46px;padding:11px 16px;border-radius:14px;transition:box-shadow .15s}
+button:disabled{background:transparent;color:#687a74;border-color:var(--line)}
+button:focus:not(:focus-visible){outline:none}
+button:focus-visible,input:focus,textarea:focus{outline:3px solid #bc6822;outline-offset:2px}
+button:hover:not(:disabled){box-shadow:0 3px 12px #193a3217;border-color:#60917c}
+button:active:not(:disabled){transform:translateY(1px)}
+#next-button,#overview-start,#create-recipe,#share-button,#send,button[type=submit],#profile-filters button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+#recipe-choices{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr))}
+.recipe-choice,.recipe-choice>button{margin:0}
+.recipe-choice>button{padding:24px;text-align:left;border:0;background:#e0ece0;border-radius:22px;height:100%}
+#choose-pasta{background:#f5e6d0}
+.recipe-choice span{margin:0 0 8px;font-size:30px;color:var(--ink)}
+.recipe-choice small{font-size:15px;color:var(--muted);font-weight:400}
+.recipe-choice small:last-child{font-weight:600;margin-top:26px;color:var(--green)}
+#recipe-menu .controls{margin-top:22px}
+#recipe-menu .controls button{width:100%}
+.row button,footer button{font-size:15px;background:transparent;border:none;padding:8px}
+footer{justify-content:center;margin:10px 0}
+#step-number,.help,#overview-servings,details,.suggestions button{font-size:15px;color:var(--muted)}
+#step-number{margin:20px 0 8px;font-weight:600}
+#meter{width:100%;height:6px;display:block;accent-color:var(--green);border:0}
+progress::-webkit-progress-bar{background:#dce4dc;border-radius:10px}
+progress::-webkit-progress-value{background:var(--green);border-radius:10px}
+#step-description{font-size:20px;margin:0 0 20px}
+#recipe .controls{margin:18px 0 26px;flex-wrap:nowrap}
+#recipe .controls button{flex:1;padding:12px 6px}
+#ask{border:1px solid var(--line);border-radius:20px;background:#fff;padding:clamp(14px,3vw,24px)}
+#ask label{font-weight:650;font-size:19px}
+.query{display:flex;gap:8px;margin-top:12px}
+.query input{flex:1;min-width:0;width:100%;appearance:none}
+.query input,#recipe-creator input,#recipe-creator textarea,#profile-editor input,#profile-editor textarea,#dish-sharing textarea,#dish-sharing input{font:inherit;font-size:16px;padding:12px;border-radius:12px;color:var(--ink);border:1px solid #bcc9c2;background:white;max-width:100%}
+#answer:not(:empty){margin:14px 0 0;padding:14px;background:var(--soft);border-radius:12px;white-space:pre-line;font-weight:500}
+#answer small{display:block;color:var(--muted);margin-bottom:6px}
+.suggestions{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.suggestions button{font-size:14px;padding:8px 10px;min-height:42px;border-radius:12px;font-weight:500}
+details{border-top:1px solid #eef1ec;padding-top:10px}
+summary{cursor:pointer}
+pre{white-space:pre-wrap;font-size:14px}
+#recipe-overview ul{list-style:none;background:white;border:1px solid var(--line);padding:6px 18px;border-radius:16px;margin:0}
+li{padding:9px 0}li+li{border-top:1px solid #edf1ed}
+#step-video{max-width:100%;margin:auto;border-radius:14px}
+p:empty{display:none}
+@media(max-width:480px){.recipe-choice>button{padding:19px}.recipe-choice small:last-child{margin-top:16px}#recipe-menu h1{margin:28px 0 20px}#recipe .controls{margin:16px 0}#step-number{margin-top:10px}}
+
+#adjust{background:#e4eee5;border-radius:14px;padding:12px 16px;margin:14px 0;color:var(--ink);border:0;font-size:16px}
+#adjust summary{font-weight:600}
+#adjust label{display:block;margin:12px 0 6px}
+#adjust select,#adjust input{width:100%;padding:10px;border-radius:10px;border:1px solid #abbfb4;color:var(--ink);background:white;font:inherit}
+#adjust button{margin:8px 4px 0 0}
+#apply{background:var(--green);color:white}
+#plan{white-space:pre-line}
+</style>
+</head>
+
+<body>
+  <!-- SCREEN 1: recipes and one profile entry. -->
+  <section id="recipe-menu" class="screen">
+    <div class="row"><strong class="mark">Recipe Guide</strong><button id="profile-button" type="button">My profile</button></div><h1>What’s cooking?</h1>
+    
+
+    <!-- Built-in recipes and completed local drafts are added by JavaScript. -->
+    <div id="recipe-choices"></div>
+    <p class="controls">
+      <button id="create-recipe" type="button">＋ Create a recipe</button>
+    </p>
+    <h2 id="draft-title">My recipe drafts</h2>
+    <p id="creator-storage-status" class="help" role="status"></p>
+    <div id="creator-drafts"></div>
+
+  </section>
+<!-- Recipe overview: check what you need before cooking. -->
+<section id="recipe-overview" class="screen" hidden>
+  <h1 id="overview-title" tabindex="-1"></h1>
+  <img id="overview-cover" alt="Finished dish" hidden>
+  <p id="overview-description"></p>
+  <p id="overview-servings"></p>
+
+  <h2>Ingredients</h2>
+  <ul id="overview-ingredients"></ul>
+
+  <h2>Equipment</h2>
+  <ul id="overview-equipment"></ul>
+
+  <p id="overview-progress" class="help"></p>
+
+  <p class="controls">
+    <button id="overview-start" type="button">
+      Start cooking
+    </button>
+
+    <button id="overview-back" type="button">
+      Recipe menu
+    </button>
+  </p>
+</section>
+  <!-- SCREEN 2: cooking and completion. -->
+  <main id="recipe" class="screen" hidden>
+    <div class="row"><button id="menu-button" type="button">‹ Recipes</button><button id="speak-button" type="button">Read step aloud</button></div>
+    <p id="step-number"></p><progress id="meter" aria-label="Recipe progress"></progress>
+    <h1 id="step-title"></h1>
+    <p id="step-description"></p>
+<video
+      id="step-video"
+      controls
+      playsinline
+      width="300"
+    ></video>
+    <p id="step-video-status" class="help" role="status"></p>
+
+    <p class="controls">
+      <button id="previous-button" type="button">
+        Previous
+      </button>
+
+      <button id="next-button" type="button">
+        Next step
+      </button>
+
+      <button id="share-button" type="button" hidden>
+        Share your dish
+      </button>
+
+    </p>
+    <details id="adjust">
+<summary id="adjustLabel">Adjust recipe · Extra water</summary>
+<label for="where">Where did the extra water go?</label>
+<select id="where"><option value="">Choose a location</option><option value="pot">Pasta cooking pot</option><option value="sauce">Butter sauce</option></select>
+<div id="amountBox" hidden><label for="extra">Extra tablespoons beyond the original 2</label>
+<input id="extra" type="number" inputmode="decimal" min="0.1" step="any" placeholder="Optional if you’re unsure"></div>
+<p id="plan" role="status"></p>
+<button type="button" id="apply" hidden>Apply changes</button>
+<button type="button" id="undo" hidden>Restore original</button>
+</details>
+<aside id="ask">
+      <form id="askForm" novalidate>
+        <label for="question">Ask this recipe</label>
+        <div class="query"><input type="search" enterkeyhint="send" id="question" maxlength="240" autocomplete="off" placeholder="Type a question"><button type="submit" id="send">Ask</button></div>
+        <div id="answer" role="status" aria-live="polite" aria-atomic="true"></div>
+        <div class="suggestions"><button type="button" id="example"></button><button type="button" id="supplies">Ingredients</button><button type="button" id="ahead">What’s next?</button></div>
+      </form>
+      <details><summary>How answers work</summary>
+      <p>Search uses the current recipe on this device. It can quote ingredients and steps, but can’t generate new recipes or verify substitutions.</p><p id="trace"></p>
+      <button type="button" id="evaluate">Run sample tests</button><pre id="results"></pre></details>
+    </aside>
+    <footer><button id="restart-button" type="button">Start again</button></footer>
+  </main>
+
+  <!-- SCREEN 3: photo and caption draft. -->
+  <section id="dish-sharing" class="screen" hidden>
+    <h1 id="sharing-title">Share your dish</h1>
+
+    <p class="help">
+      Saved dishes stay in this browser on this device.
+      Nothing is published online.
+      Clearing browser data can remove them.
+    </p>
+
+    <label for="dish-photo">Choose photo</label>
+
+    <input
+      id="dish-photo"
+      type="file"
+      accept="image/jpeg,image/png,image/webp"
+      aria-describedby="photo-status"
+    >
+
+    <img id="dish-preview" alt="Your finished dish" hidden>
+
+    <p id="photo-status" class="help" role="status"></p>
+
+    <label for="dish-caption">Caption (optional)</label>
+
+    <textarea
+      id="dish-caption"
+      rows="3"
+      maxlength="300"
+      placeholder="How did your dish turn out?"
+    ></textarea>
+
+    <p class="help">
+      Back keeps this draft. Returning to the menu, restarting
+      or refreshing clears an unsaved draft.
+    </p>
+
+    <p class="controls">
+      <button id="save-dish" type="button" disabled>
+        Save to this device
+      </button>
+
+      <button id="clear-photo" type="button">
+        Clear photo
+      </button>
+
+      <button id="back-to-recipe" type="button">
+        Back
+      </button>
+    </p>
+  </section>
+
+  <!-- SCREEN 4: one profile containing all saved dishes. -->
+  <section id="dish-gallery" class="screen" hidden>
+   <h1>My profile</h1>
+
+<!-- Display the saved profile information. -->
+<h2 id="profile-name">My cooking profile</h2>
+<p id="profile-bio">Your cooking story starts here.</p>
+
+<button id="edit-profile" type="button">
+  Edit profile
+</button>
+
+<!-- Keep the editor hidden until Edit profile is pressed. -->
+<form id="profile-editor" hidden>
+  <p>
+    <label for="profile-name-input">Display name</label>
+    <input
+      id="profile-name-input"
+      type="text"
+      maxlength="40"
+      required
+      autocomplete="nickname"
+    >
+  </p>
+
+  <p>
+    <label for="profile-bio-input">About your cooking</label>
+    <textarea
+      id="profile-bio-input"
+      rows="3"
+      maxlength="160"
+      placeholder="What do you love cooking?"
+    ></textarea>
+  </p>
+
+  <p class="controls">
+    <button type="submit">Save profile</button>
+    <button id="cancel-profile-edit" type="button">Cancel</button>
+  </p>
+</form>
+
+<p id="profile-message" class="help" role="status"></p>
+
+    <p class="help">
+      Your cooking photos on this browser and device.
+      No online account yet.
+    </p>
+
+    <button id="gallery-menu" type="button">
+      Recipe menu
+    </button>
+
+    <h2>My dishes</h2>
+
+    <div
+      id="profile-filters"
+      class="controls"
+      role="group"
+      aria-label="Filter dishes by recipe"
+    >
+    </div>
+
+    <p id="gallery-status" role="status"></p>
+
+    <!-- JavaScript adds clickable photo thumbnails here. -->
+    <div id="gallery-list"></div>
+  </section>
+
+  <!-- SCREEN 5: details of one selected post. -->
+  <section id="dish-post" class="screen" hidden>
+    <h1 id="post-title">My dish</h1>
+
+    <button id="post-back" type="button">
+      Back to profile
+    </button>
+
+    <img id="post-photo" alt="Your finished dish">
+
+    <p id="post-caption"></p>
+    <p id="post-date" class="help"></p>
+
+    <p class="controls">
+      <button id="post-recipe" type="button">
+        Open recipe
+      </button>
+
+      <button id="post-delete" type="button">
+        Delete dish
+      </button>
+    </p>
+
+    <p id="post-status" role="status"></p>
+  </section>
+
+
+  <!-- SCREEN: create or edit a local recipe draft. -->
+  <section id="recipe-creator" class="screen" hidden>
+    <h1 id="creator-heading">Create a recipe</h1>
+    <p class="help">Save your draft on this device. Nothing is published online. Add an optional MP4 or WebM video to each step (up to 50 MB per clip). Keep your original files: clearing browser data removes local drafts and videos.</p>
+    <form id="creator-form">
+      <label>Cover photo (optional)
+        <input id="creator-cover-file" type="file" accept="image/jpeg,image/png,image/webp">
+      </label>
+      <p class="help">Show the finished dish. Choose a JPG, PNG or WebP up to 10 MB.</p>
+      <img id="creator-cover-preview" alt="Recipe cover preview" hidden>
+      <p id="creator-cover-status" role="status">No cover photo selected.</p>
+      <button id="creator-cover-remove" type="button" disabled>Remove cover photo</button>
+      <label>Recipe name
+        <input id="creator-name" maxlength="80" type="text" placeholder="For example, lemon pasta">
+      </label>
+      <label>Short description (optional)
+        <textarea id="creator-description" rows="2" maxlength="500"></textarea>
+      </label>
+      <label>Servings
+        <input id="creator-servings" maxlength="60" type="text" placeholder="For example, 2 servings">
+      </label>
+      <label>Ingredients and quantities — one per line
+        <textarea id="creator-ingredients" rows="5" maxlength="5000" placeholder="200 g pasta&#10;1 lemon"></textarea>
+      </label>
+      <label>Equipment — one item per line (optional)
+        <textarea id="creator-equipment" rows="3" maxlength="3000" placeholder="Saucepan&#10;Colander"></textarea>
+      </label>
+      <h2>Cooking steps</h2>
+      <div id="creator-steps"></div>
+      <button id="creator-add-step" type="button">Add step</button>
+      <p class="controls">
+        <button type="submit">Save draft on this device</button>
+        <button id="creator-preview" type="button">Save and preview recipe</button>
+        <button id="creator-menu" type="button">Recipe menu</button>
+      </p>
+      <p id="creator-status" role="status"></p>
+    </form>
+  </section>
+
+  <!-- Reusable HTML for every new cooking step. -->
+  <template id="creator-step-template">
+    <fieldset>
+      <legend>Step</legend>
+      <label>Step title
+        <input class="creator-step-title" type="text" maxlength="100">
+      </label>
+      <label>Instruction
+        <textarea class="creator-step-description" rows="3" maxlength="2000"></textarea>
+      </label>
+      <label>Step video (optional)
+        <input class="creator-video-file" type="file" accept="video/mp4,video/webm,.mp4,.webm">
+      </label>
+      <video class="creator-video-preview" controls playsinline preload="metadata" hidden></video>
+      <p class="creator-video-status help" role="status">No video — this step will use text only.</p>
+      <button class="creator-remove-video" type="button" disabled>Remove video</button>
+      <button class="creator-remove-step" type="button">Remove step</button>
+    </fieldset>
+  </template>
+
+  <script>
+    const recipes = {
+      shawarma: {
+        name: "Shawarma",
+        finishedTitle: "Your shawarma is ready!",
+        steps: [
+          {
+            title: "Warm the flatbread",
+            description:
+              "Place one flatbread in a dry frying pan over medium heat.",
+            video: "warm-flatbread.mp4"
+          },
+          {
+            title: "Add the filling",
+            description:
+              "Place your cooked shawarma filling in the centre of the flatbread.",
+            video: "add-filling.mp4"
+          },
+          {
+            title: "Wrap the flatbread",
+            description:
+              "Fold the sides inward, then roll the flatbread around the filling.",
+            video: "add-filling.mp4"
+          }
+        ]
+      },
+
+      pasta: {
+        name: "Truffle pappardelle",
+        finishedTitle: "Your truffle pappardelle is ready!",
+        steps: [
+          {
+            title: "Cook the pappardelle",
+            description:
+              "Cook 100 g of pappardelle in boiling salted water according to the packet instructions. Reserve a mug of pasta water before draining.",
+            video: null
+          },
+          {
+            title: "Make the butter sauce",
+            description:
+              "Gently melt 15 g of butter in a wide pan over low heat. Add 2 tablespoons of the reserved pasta water and stir.",
+            video: null
+          },
+          {
+            title: "Toss and finish",
+            description:
+              "Add the drained pasta and turn off the heat. Toss with 20 g of finely grated Parmesan and a small drizzle of truffle oil. Add a splash of pasta water if needed, then taste and serve.",
+            video: null
+          }
+        ]
+      }
+    };
+
+    // Short helper for finding an element by its HTML ID.
+    function get(id) {
+      return document.getElementById(id);
+    }
+
+    const menu = get("recipe-menu");
+    const recipeScreen = get("recipe");
+    const sharing = get("dish-sharing");
+    const gallery = get("dish-gallery");
+    const postScreen = get("dish-post");
+
+    const video = get("step-video");
+    const preview = get("dish-preview");
+    const photoInput = get("dish-photo");
+    const caption = get("dish-caption");
+    const photoStatus = get("photo-status");
+    const saveButton = get("save-dish");
+    const nextButton = get("next-button");
+    const previousButton = get("previous-button");
+    const shareButton = get("share-button");
+
+    // Cooking state.
+    let currentRecipeId = null;
+    let currentStep = 0;
+    let recipeFinished = false;
+
+    // Unsaved photo draft.
+    let selectedPhoto = null;
+    let photoUrl = null;
+    let saving = false;
+
+    // Profile and selected-post state.
+    let profileFilter = "all";
+    let galleryVersion = 0;
+    let galleryUrls = [];
+    let selectedPost = null;
+    let postUrl = null;
+    let deleting = false;
+
+    const speechAvailable =
+      "speechSynthesis" in window &&
+      "SpeechSynthesisUtterance" in window;
+
+    function stopMedia() {
+      video.pause();
+
+      if (speechAvailable) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    // Release temporary thumbnail addresses.
+    // This does not delete the saved images.
+    function clearGallery() {
+      galleryVersion++;
+
+      galleryUrls.forEach(url => {
+        URL.revokeObjectURL(url);
+      });
+
+      galleryUrls = [];
+      get("gallery-list").replaceChildren();
+    }
+
+    function showScreen(screen) {
+      if (screen !== recipeScreen) clearPlayerVideo();
+      if (screen !== get("recipe-overview")) clearCover(get("overview-cover"));
+      if (screen !== get("recipe-creator")) {
+        get("creator-steps").querySelectorAll(".creator-video-preview").forEach(clip => clip.pause());
+      }
+      if (screen !== gallery) {
+        clearGallery();
+      }
+
+      // Release the full-photo address when leaving post details.
+      if (screen !== postScreen && postUrl !== null) {
+        URL.revokeObjectURL(postUrl);
+        postUrl = null;
+        get("post-photo").removeAttribute("src");
+      }
+
+      [
+  menu,
+  recipeScreen,
+  sharing,
+  gallery,
+  postScreen,
+  get("recipe-overview"),
+  get("recipe-creator")
+].forEach(item => {
+  item.hidden = item !== screen;
+});
+window.scrollTo(0,0);
+    }
+
+    function progressKey() {
+      return currentRecipeId + "-guide-step";
+    }
+
+    function readProgress(recipeId) {
+      try {
+        const saved = localStorage.getItem(recipeId + "-guide-step");
+        const position = Number(saved);
+
+        if (
+          saved !== null &&
+          Number.isInteger(position) &&
+          position >= 0 &&
+          position < recipes[recipeId].steps.length
+        ) {
+          return position;
+        }
+      } catch (error) {
+        console.warn("Could not read progress.", error);
+      }
+
+      return null;
+    }
+
+    function clearPhoto() {
+      preview.hidden = true;
+      preview.removeAttribute("src");
+      photoInput.value = "";
+      selectedPhoto = null;
+      saveButton.disabled = true;
+
+      if (photoUrl !== null) {
+        URL.revokeObjectURL(photoUrl);
+      }
+
+      photoUrl = null;
+    }
+
+    function resetDraft() {
+      clearPhoto();
+      caption.value = "";
+      photoStatus.textContent =
+        "Choose a JPG, PNG or WebP image, up to 10 MB.";
+    }
+
+
+const waterKey="recipe-guide-pasta-adjustment-v1";
+let waterPlan=null;
+function makePlan(extra,at){
+ const note=extra===null?"Extra water in the sauce.":"You added "+extra+" extra tbsp ("+Number((2+extra).toFixed(2))+" tbsp total).";
+ const finish="Skip the extra splash for now. If the pasta is already mixed, toss off the heat and check the texture. Otherwise, add the drained pasta, turn off the heat and toss with 20 g of finely grated Parmesan and a small drizzle of truffle oil. Taste before serving.";
+ const sauce="Don’t add more water. Before adding cheese, stir the sauce over low heat until it lightly coats a spoon. If it’s very watery, spoon some liquid into a cup first and keep it aside.";
+ return {extra,at,note,sauce,finish};
+}
+function activeSteps(id){
+ const original=recipes[id].steps;
+ if(id!=="pasta"||!waterPlan)return original;
+ return original.map((step,i)=>i<waterPlan.at||i===0?step:{...step,description:i===1?waterPlan.sauce:waterPlan.finish});
+}
+function savePlan(plan){
+ waterPlan=plan;
+ try{if(plan)localStorage.setItem(waterKey,JSON.stringify({extra:plan.extra,at:plan.at}));else localStorage.removeItem(waterKey)}catch{}
+}
+function previewWater(){
+ const sauce=get("where").value==="sauce";
+ get("amountBox").hidden=!sauce;
+ get("apply").hidden=true;
+ const msg=get("plan");
+ msg.textContent=get("where").value==="pot"?"No change to the sauce. Reserve a mug before draining, then measure only 2 tablespoons for the sauce.":"";
+ if(!sauce)return null;
+ const box=get("extra"),n=box.value===""?null:Number(box.value);
+ if(!box.validity.valid||(n!==null&&(!Number.isFinite(n)||n<0.1||n>100))){msg.textContent="Check the amount in tablespoons, or leave it blank if unsure.";return null}
+ const plan=makePlan(n,Math.max(1,currentStep));
+ msg.textContent=plan.note+"\n\n"+(plan.at===1?"Step 2 · "+plan.sauce+"\n\n":"")+"Step 3 · "+plan.finish;
+ get("apply").hidden=false;
+ return plan;
+}
+function refreshWater(){
+ get("adjust").hidden=currentRecipeId!=="pasta"||recipeFinished;
+ get("adjust").open=false;
+ get("where").value="";
+ get("extra").value="";
+ previewWater();
+ get("undo").hidden=!waterPlan;
+ get("adjustLabel").textContent=waterPlan?"Adjusted · "+waterPlan.note:"Adjust recipe · Extra water";
+}
+get("where").onchange=previewWater;
+get("extra").oninput=previewWater;
+get("apply").onclick=()=>{const plan=previewWater();if(plan){savePlan(plan);showStep()}};
+get("undo").onclick=()=>{savePlan(null);showStep()};
+    function startRecipe(recipeId) {
+      if(recipeId==="pasta"){
+        if(readProgress(recipeId)===null)savePlan(null);
+        else try{
+          const saved=JSON.parse(localStorage.getItem(waterKey));
+          if(saved&&[1,2].includes(saved.at)&&(saved.extra===null||Number.isFinite(saved.extra)))waterPlan=makePlan(saved.extra,saved.at);
+        }catch{}
+      }
+      resetDraft();
+      currentRecipeId = recipeId;
+      currentStep = readProgress(recipeId) ?? 0;
+      recipeFinished = false;
+
+      showStep();
+      nextButton.focus({preventScroll:true});
+    }
+
+    function showStep() {
+      stopMedia();
+      clearPlayerVideo();
+      showScreen(recipeScreen);
+      get("ask").hidden=recipeFinished;
+      for(const id of ["answer","trace"]) get(id).textContent="";
+      get("question").value="";
+      get("meter").max=recipes[currentRecipeId].steps.length;
+      get("meter").value=currentStep+1;
+      get("example").textContent=({shawarma:"How much filling?",pasta:"How much butter?"})[currentRecipeId]||"Where was I?";
+      get("ask").querySelector("details").open=false;
+
+      const recipe = recipes[currentRecipeId];
+
+      shareButton.hidden = !recipeFinished;
+      previousButton.hidden = recipeFinished;
+      nextButton.hidden = recipeFinished;
+
+      if(recipeFinished&&currentRecipeId==="pasta")savePlan(null);
+      refreshWater();
+      if (recipeFinished) {
+        get("step-number").textContent =
+          recipe.name + " — completed";
+
+        get("step-title").textContent = recipe.finishedTitle;
+
+        get("step-description").textContent =
+          "Would you like to share your dish? You can also start again or choose another recipe.";
+
+        video.hidden = true;
+        video.removeAttribute("src");
+        video.load();
+
+        try {
+          localStorage.removeItem(progressKey());
+        } catch (error) {
+          console.warn("Could not clear progress.", error);
+        }
+
+        return;
+      }
+
+      const step = activeSteps(currentRecipeId)[currentStep];
+
+      get("step-number").textContent =
+        recipe.name + " — Step " + (currentStep + 1) +
+        " of " + recipe.steps.length;
+
+      get("step-title").textContent = step.title;
+      get("step-description").textContent = step.description;
+
+      displayStepVideo(step);
+
+      previousButton.disabled = currentStep === 0;
+      nextButton.disabled = false;
+
+      nextButton.textContent =
+        currentStep === recipe.steps.length - 1
+          ? "Finish recipe"
+          : "Next step";
+
+      try {
+        localStorage.setItem(progressKey(), String(currentStep));
+      } catch (error) {
+        console.warn("Could not save progress.", error);
+      }
+    }
+
+    function showMenu() {
+      stopMedia();
+      resetDraft();
+
+      renderRecipeChoices();
+      renderRecipeDrafts();
+      showScreen(menu);
+      const target = get("choose-" + currentRecipeId) || get("choose-shawarma");
+      target.focus({preventScroll:true});
+    }
+
+    // Keep the same database name so existing saved dishes remain available.
+    let databasePromise = null;
+
+    function openDatabase() {
+      if (databasePromise) {
+        return databasePromise;
+      }
+
+      databasePromise = new Promise((resolve, reject) => {
+        if (!("indexedDB" in window)) {
+          reject(new Error("Browser storage is unavailable."));
+          return;
+        }
+
+        const request = indexedDB.open("recipe-guide-dishes", 1);
+
+        request.onupgradeneeded = () => {
+          const store = request.result.createObjectStore("dishes", {
+            keyPath: "id",
+            autoIncrement: true
+          });
+
+          store.createIndex("recipeId", "recipeId");
+        };
+
+        request.onsuccess = () => {
+          const database = request.result;
+
+          database.onversionchange = () => {
+            database.close();
+            databasePromise = null;
+          };
+
+          resolve(database);
+        };
+
+        request.onerror = () => {
+          reject(request.error);
+        };
+
+        request.onblocked = () => {
+          reject(
+            new Error("Close other tabs of this app and try again.")
+          );
+        };
+      }).catch(error => {
+        databasePromise = null;
+        throw error;
+      });
+
+      return databasePromise;
+    }
+
+    // Wait for a database transaction to finish before reporting success.
+    async function useStore(mode, operation) {
+      const database = await openDatabase();
+
+      return new Promise((resolve, reject) => {
+        const transaction = database.transaction("dishes", mode);
+        const request = operation(transaction.objectStore("dishes"));
+
+        transaction.oncomplete = () => {
+          resolve(request.result);
+        };
+
+        transaction.onabort = () => {
+          reject(
+            transaction.error || new Error("Storage operation failed.")
+          );
+        };
+
+        transaction.onerror = () => {
+          reject(
+            transaction.error || new Error("Storage operation failed.")
+          );
+        };
+      });
+    }
+
+    function storageMessage(error) {
+      if (error && error.name === "QuotaExceededError") {
+        return "This browser has run out of storage space. Delete an older dish or try a smaller photo.";
+      }
+
+      return "Could not access saved dishes. Check that browser storage is allowed, close other tabs of this app and try again.";
+    }
+
+    function setSaving(value) {
+      saving = value;
+      photoInput.disabled = value;
+      caption.disabled = value;
+      get("clear-photo").disabled = value;
+      get("back-to-recipe").disabled = value;
+
+      saveButton.disabled =
+        value || selectedPhoto === null || preview.hidden;
+
+      saveButton.textContent =
+        value ? "Saving…" : "Save to this device";
+    }
+
+    saveButton.addEventListener("click", async function () {
+      if (saving || !selectedPhoto || preview.hidden) {
+        return;
+      }
+
+      const recipeId = currentRecipeId;
+
+      setSaving(true);
+      photoStatus.textContent = "Saving your dish…";
+
+      try {
+        await useStore("readwrite", store => store.add({
+          recipeId: recipeId,
+          photo: selectedPhoto,
+          caption: caption.value.trim(),
+          createdAt: Date.now()
+        }));
+
+        resetDraft();
+        setSaving(false);
+
+        // New posts appear in the profile alongside all other dishes.
+        await openProfile("all", "Dish saved to this device.");
+      } catch (error) {
+        setSaving(false);
+        photoStatus.textContent = storageMessage(error);
+      }
+    });
+
+    // A filter changes what we display, not how the posts are stored.
+    async function openProfile(filter = "all", notice = "") {
+      stopMedia();
+      profileFilter = filter;
+
+      showScreen(gallery);
+      if (profileFilter !== "all" && !recipes[profileFilter]) profileFilter = "all";
+      renderProfileFilters();
+      get("filter-" + profileFilter).focus();
+
+      await renderProfile(notice);
+    }
+
+    async function renderProfile(notice = "") {
+      clearGallery();
+
+      const version = galleryVersion;
+      const filter = profileFilter;
+
+      for (const name of ["all", ...Object.keys(recipes)]) {
+        get("filter-" + name).setAttribute(
+          "aria-pressed",
+          String(name === filter)
+        );
+      }
+
+      get("gallery-status").textContent = "Loading your dishes…";
+
+      try {
+        const posts = await useStore("readonly", store =>
+          filter === "all"
+            ? store.getAll()
+            : store.index("recipeId").getAll(filter)
+        );
+
+        // Ignore an old result after a different filter or screen is chosen.
+        if (version !== galleryVersion || gallery.hidden) {
+          return;
+        }
+
+        posts.sort(
+          (a, b) => b.createdAt - a.createdAt || b.id - a.id
+        );
+
+        const countText =
+          posts.length === 1 ? "1 dish" : posts.length + " dishes";
+
+        get("gallery-status").textContent =
+          notice +
+          (posts.length
+            ? " " + countText +
+              (filter === "all"
+                ? " in your profile."
+                : " for " + recipes[filter].name + ".")
+            : " No dishes here yet. Finish a recipe and save a photo to add one.");
+
+        for (const post of posts) {
+          const recipeName =
+            recipes[post.recipeId]?.name || "Recipe";
+
+          // Each thumbnail is a button, so it works with keyboard input.
+          const button = document.createElement("button");
+          button.type = "button";
+
+          button.setAttribute(
+            "aria-label",
+            "Open " + recipeName + " dish, saved " +
+            new Date(post.createdAt).toLocaleString()
+          );
+
+          const image = document.createElement("img");
+          const url = URL.createObjectURL(post.photo);
+
+          galleryUrls.push(url);
+
+          image.src = url;
+          image.alt = "Your finished " + recipeName;
+
+          const label = document.createElement("small");
+          label.textContent = recipeName;
+
+          button.append(image, label);
+
+          button.addEventListener("click", () => {
+            openPost(post);
+          });
+
+          get("gallery-list").append(button);
+        }
+      } catch (error) {
+        if (version !== galleryVersion || gallery.hidden) {
+          return;
+        }
+
+        get("gallery-status").textContent = storageMessage(error);
+      }
+    }
+
+    // Open an existing post without creating another copy.
+    function openPost(post) {
+      selectedPost = post;
+      showScreen(postScreen);
+
+      const recipe = recipes[post.recipeId];
+
+      get("post-title").textContent = recipe?.name || "My dish";
+
+      // Display the caption as text, never as HTML.
+      get("post-caption").textContent = post.caption || "No caption";
+
+      get("post-date").textContent =
+        "Saved " + new Date(post.createdAt).toLocaleString();
+
+      get("post-status").textContent = "";
+      get("post-recipe").disabled = !recipe;
+
+      postUrl = URL.createObjectURL(post.photo);
+
+      get("post-photo").src = postUrl;
+      get("post-photo").alt =
+        "Your finished " + (recipe?.name || "dish");
+
+      get("post-back").focus();
+    }
+
+    get("post-back").addEventListener("click", () => {
+      // Remember the filter selected before opening the photo.
+      openProfile(profileFilter);
+    });
+
+    get("post-recipe").addEventListener("click", function () {
+      if (selectedPost && recipes[selectedPost.recipeId]) {
+        openRecipe(selectedPost.recipeId);
+      }
+    });
+
+    get("post-delete").addEventListener("click", async function () {
+      if (!selectedPost || deleting) {
+        return;
+      }
+
+      const id = selectedPost.id;
+      deleting = true;
+
+      for (const name of ["post-back", "post-recipe", "post-delete"]) {
+        get(name).disabled = true;
+      }
+
+      get("post-status").textContent = "Deleting dish…";
+
+      let deleted = false;
+
+      try {
+        await useStore("readwrite", store => store.delete(id));
+        selectedPost = null;
+        deleted = true;
+      } catch (error) {
+        get("post-status").textContent = storageMessage(error);
+      } finally {
+        deleting = false;
+        get("post-back").disabled = false;
+        get("post-delete").disabled = false;
+
+        get("post-recipe").disabled =
+          !selectedPost || !recipes[selectedPost.recipeId];
+      }
+
+      if (deleted) {
+        await openProfile(profileFilter, "Dish deleted.");
+      }
+    });
+
+    // Selecting a photo creates an unsaved draft.
+    photoInput.addEventListener("change", function () {
+      const file = photoInput.files[0];
+
+      if (!file) {
+        return;
+      }
+
+      clearPhoto();
+
+      const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+      ];
+
+      if (!allowedTypes.includes(file.type)) {
+        photoStatus.textContent =
+          "Please choose a JPG, PNG or WebP image.";
+        return;
+      }
+
+      if (file.size > 10 * 1024 * 1024) {
+        photoStatus.textContent = "Choose an image up to 10 MB.";
+        return;
+      }
+
+      selectedPhoto = file;
+      photoUrl = URL.createObjectURL(file);
+
+      preview.alt =
+        "Your finished " + recipes[currentRecipeId].name;
+
+      preview.src = photoUrl;
+      photoStatus.textContent = "Loading photo preview…";
+    });
+
+    preview.addEventListener("load", function () {
+      if (!photoUrl) {
+        return;
+      }
+
+      preview.hidden = false;
+      saveButton.disabled = saving;
+
+      photoStatus.textContent =
+        "Preview ready. Press Save to this device to keep it.";
+    });
+
+    preview.addEventListener("error", function () {
+      if (!photoUrl) {
+        return;
+      }
+
+      clearPhoto();
+      photoStatus.textContent =
+        "This image could not be opened. Try another photo.";
+    });
+
+    get("clear-photo").addEventListener("click", function () {
+      clearPhoto();
+      photoStatus.textContent =
+        "Photo cleared. Your caption is still here.";
+      photoInput.focus();
+    });
+
+    // The profile always opens with all dishes visible.
+    get("profile-button").addEventListener("click", () => {
+      openProfile("all");
+    });
+
+    nextButton.addEventListener("click", function () {
+      if (currentStep < recipes[currentRecipeId].steps.length - 1) {
+        currentStep++;
+      } else {
+        recipeFinished = true;
+      }
+
+      showStep();
+
+      if (recipeFinished) {
+        shareButton.focus();
+      }
+    });
+
+    previousButton.addEventListener("click", function () {
+      if (currentStep > 0) {
+        currentStep--;
+        showStep();
+      }
+    });
+
+    get("restart-button").addEventListener("click", function () {
+      resetDraft();
+      if(currentRecipeId==="pasta")savePlan(null);
+      currentStep = 0;
+      recipeFinished = false;
+      showStep();
+    });
+
+    get("menu-button").addEventListener("click", showMenu);
+    get("gallery-menu").addEventListener("click", showMenu);
+
+    shareButton.addEventListener("click", function () {
+      if (!recipeFinished) {
+        return;
+      }
+
+      stopMedia();
+
+      get("sharing-title").textContent =
+        "Share your dish — " + recipes[currentRecipeId].name;
+
+      showScreen(sharing);
+      photoInput.focus();
+    });
+
+    get("back-to-recipe").addEventListener("click", function () {
+      showScreen(recipeScreen);
+      get("ask").hidden=recipeFinished;
+      for(const id of ["answer","trace"]) get(id).textContent="";
+      get("question").value="";
+      get("meter").max=recipes[currentRecipeId].steps.length;
+      get("meter").value=currentStep+1;
+      get("example").textContent=({shawarma:"How much filling?",pasta:"How much butter?"})[currentRecipeId]||"Where was I?";
+      get("ask").querySelector("details").open=false;
+      shareButton.focus();
+    });
+
+    if (speechAvailable) {
+      get("speak-button").addEventListener("click", function () {
+        stopMedia();
+
+        const message = new SpeechSynthesisUtterance(
+          get("step-title").textContent + ". " +
+          get("step-description").textContent
+        );
+
+        message.lang = "en-GB";
+        window.speechSynthesis.speak(message);
+      });
+    } else {
+      get("speak-button").disabled = true;
+      get("speak-button").textContent = "Read aloud unavailable";
+    }
+
+    // Profile details are small pieces of text, so localStorage is suitable.
+const profileStorageKey = "recipe-guide-profile";
+
+let profileDetails = {
+  name: "My cooking profile",
+  bio: "Your cooking story starts here."
+};
+
+// Restore previously saved details.
+try {
+  const savedProfile = localStorage.getItem(profileStorageKey);
+
+  if (savedProfile !== null) {
+    const stored = JSON.parse(savedProfile);
+
+    // Check the saved data before using it.
+    if (
+      stored &&
+      typeof stored.name === "string" &&
+      stored.name.trim() !== "" &&
+      typeof stored.bio === "string"
+    ) {
+      profileDetails = {
+        name: stored.name.trim().slice(0, 40),
+        bio: stored.bio.slice(0, 160)
+      };
+    }
+  }
+} catch (error) {
+  console.warn("Could not restore profile details.", error);
+}
+
+function displayProfileDetails() {
+  // textContent displays user-written content safely as text.
+  get("profile-name").textContent = profileDetails.name;
+  get("profile-bio").textContent = profileDetails.bio;
+}
+
+function closeProfileEditor() {
+  get("profile-editor").hidden = true;
+  get("edit-profile").hidden = false;
+  get("edit-profile").focus();
+}
+
+// Editing starts with a copy of the currently saved details.
+get("edit-profile").addEventListener("click", function () {
+  get("profile-name-input").value = profileDetails.name;
+  get("profile-bio-input").value = profileDetails.bio;
+  get("profile-message").textContent = "";
+
+  get("profile-editor").hidden = false;
+  get("edit-profile").hidden = true;
+  get("profile-name-input").focus();
+});
+
+// Cancel closes the editor without changing the saved profile.
+get("cancel-profile-edit").addEventListener("click", function () {
+  closeProfileEditor();
+});
+
+// A form's submit event handles the Save button.
+get("profile-editor").addEventListener("submit", function (event) {
+  // Prevent the form from reloading the page.
+  event.preventDefault();
+
+  const name = get("profile-name-input").value.trim();
+  const bio = get("profile-bio-input").value.trim();
+
+  if (name === "") {
+    get("profile-message").textContent = "Please enter a display name.";
+    get("profile-name-input").focus();
+    return;
+  }
+
+  const updatedProfile = { name: name, bio: bio };
+
+  try {
+    // Convert the object into text before storing it.
+    localStorage.setItem(
+      profileStorageKey,
+      JSON.stringify(updatedProfile)
+    );
+
+    profileDetails = updatedProfile;
+    displayProfileDetails();
+    closeProfileEditor();
+
+    get("profile-message").textContent =
+      "Profile saved on this device.";
+  } catch (error) {
+    // Keep the editor open and preserve the user's typing.
+    get("profile-message").textContent =
+      "Could not save your profile. Your changes are still in the editor.";
+  }
+});
+
+// Fill in the profile when the app first opens.
+displayProfileDetails();
+
+// Extra information displayed before cooking.
+// These are sample quantities for our current prototype.
+const recipeDetails = {
+  shawarma: {
+    description:
+      "Assemble one shawarma wrap using filling you have already cooked. This guide does not cover cooking raw meat.",
+
+    servings: "1 wrap · 1 serving",
+
+    ingredients: [
+      "1 flatbread",
+      "150 g cooked shawarma filling"
+    ],
+
+    equipment: [
+      "Frying pan",
+      "Hob",
+      "Plate",
+      "Spoon or tongs"
+    ]
+  },
+
+  pasta: {
+    description:
+      "Pappardelle with butter, Parmesan and a little truffle oil.",
+
+    servings: "1 serving",
+
+    ingredients: [
+      "100 g pappardelle",
+      "15 g butter",
+      "20 g finely grated Parmesan",
+      "A small drizzle of truffle oil, to taste",
+      "Salt for the pasta water",
+      "Reserved pasta water (collected during cooking)"
+    ],
+
+    equipment: [
+      "Large saucepan",
+      "Wide frying pan",
+      "Hob",
+      "Colander",
+      "Mug for pasta water",
+      "Tongs or spoon"
+    ]
+  }
+};
+
+// Remember which recipe the overview is showing.
+let overviewRecipeId = null;
+
+// Turn a list of text values into visible HTML list items.
+function fillOverviewList(elementId, items) {
+  const list = get(elementId);
+
+  // Remove the previous recipe's list first.
+  list.replaceChildren();
+
+  for (const item of items) {
+    const entry = document.createElement("li");
+    entry.textContent = item;
+    list.append(entry);
+  }
+}
+
+// Selecting a recipe now opens its overview.
+// This function reads saved progress without changing it.
+function openRecipe(recipeId) {
+  stopMedia();
+  overviewRecipeId = recipeId;
+
+  const recipe = recipes[recipeId];
+  const details = recipeDetails[recipeId];
+  const savedStep = readProgress(recipeId);
+
+  showCover(get("overview-cover"), recipe.coverId);
+  get("overview-title").textContent = recipe.name;
+  get("overview-description").textContent = details.description;
+  get("overview-servings").textContent = details.servings;
+
+  fillOverviewList("overview-ingredients", details.ingredients);
+  fillOverviewList("overview-equipment", details.equipment);
+
+  if (savedStep === null) {
+    get("overview-progress").textContent = "Ready when you are.";
+    get("overview-start").textContent = "Start cooking";
+  } else {
+    get("overview-progress").textContent =
+      "Saved progress: step " + (savedStep + 1) +
+      " of " + recipe.steps.length + ".";
+
+    get("overview-start").textContent =
+      "Continue from step " + (savedStep + 1);
+  }
+
+  showScreen(get("recipe-overview"));
+
+  // Focus the heading so the overview starts with its title.
+  get("overview-title").focus();
+}
+
+// Start or resume only when the user presses this button.
+get("overview-start").addEventListener("click", function () {
+  if (overviewRecipeId !== null) {
+    startRecipe(overviewRecipeId);
+  }
+});
+
+// Return to the menu without changing cooking progress.
+get("overview-back").addEventListener("click", function () {
+  showMenu();
+
+  if (overviewRecipeId !== null) {
+    get("choose-" + overviewRecipeId).focus();
+  }
+});
+
+// RECIPE CREATOR
+// Store creator recipes separately so built-in recipes and dish photos remain intact.
+const customRecipesKey = "recipe-guide-custom-recipes-v1";
+let customRecipeDrafts = [];
+let creatorEditingId = null;
+let creatorDirty = false;
+let creatorStorageError = "";
+
+// Check data read from browser storage before putting it into the app.
+function isRecipeDraft(value) {
+  return value && typeof value.id === "string" &&
+    /^custom-[a-z0-9-]+$/.test(value.id) &&
+    (value.coverId == null || typeof value.coverId === "string") &&
+    (value.coverName == null || typeof value.coverName === "string") &&
+    ["name", "description", "servings"].every(key => typeof value[key] === "string") &&
+    ["ingredients", "equipment"].every(key => Array.isArray(value[key]) && value[key].every(item => typeof item === "string")) &&
+    Array.isArray(value.steps) && value.steps.length >= 1 && value.steps.length <= 30 &&
+    value.steps.every(step => step && typeof step.title === "string" && typeof step.description === "string" &&
+      (step.videoId == null || typeof step.videoId === "string") &&
+      (step.videoName == null || typeof step.videoName === "string"));
+}
+
+// Incomplete drafts can be saved, but only complete recipes can be cooked.
+function recipeProblem(draft) {
+  if (!draft.name.trim()) return "Add a recipe name before previewing.";
+  if (!draft.servings.trim()) return "Add the number of servings before previewing.";
+  if (!draft.ingredients.length) return "Add at least one ingredient and its quantity.";
+  for (let i = 0; i < draft.steps.length; i++) {
+    if (!draft.steps[i].title.trim() || !draft.steps[i].description.trim()) {
+      return "Add both a title and an instruction for step " + (i + 1) + ".";
+    }
+  }
+  return "";
+}
+
+function installCreatorRecipes() {
+  // Refresh custom entries while preserving shawarma and pasta.
+  for (const id of Object.keys(recipes)) {
+    if (id.startsWith("custom-")) { delete recipes[id]; delete recipeDetails[id]; }
+  }
+  for (const draft of customRecipeDrafts) {
+    if (recipeProblem(draft)) continue;
+    recipes[draft.id] = {
+      name: draft.name,
+      coverId: draft.coverId || null,
+      finishedTitle: "Your " + draft.name + " is ready!",
+      steps: draft.steps.map(step => ({ title: step.title, description: step.description,
+        video: null, videoId: step.videoId || null }))
+    };
+    recipeDetails[draft.id] = {
+      description: draft.description || "A recipe you created on this device.",
+      servings: draft.servings,
+      ingredients: draft.ingredients,
+      equipment: draft.equipment.length ? draft.equipment : ["No equipment listed."]
+    };
+  }
+}
+
+try {
+  const saved = localStorage.getItem(customRecipesKey);
+  if (saved !== null) {
+    const parsed = JSON.parse(saved);
+    if (!Array.isArray(parsed) || !parsed.every(isRecipeDraft) || new Set(parsed.map(item => item.id)).size !== parsed.length) {
+      throw new Error("Unrecognised recipe data");
+    }
+    customRecipeDrafts = parsed;
+  }
+} catch (error) {
+  creatorStorageError = "Saved recipe drafts could not be read. Saving new drafts is paused to protect the stored data. Your built-in recipes still work.";
+  console.warn("Could not restore custom recipes.", error);
+}
+installCreatorRecipes();
+
+function renderRecipeChoices() {
+  const container = get("recipe-choices");
+  container.querySelectorAll(".recipe-cover").forEach(clearCover);
+  container.replaceChildren();
+  for (const id of Object.keys(recipes)) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "recipe-choice";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.id = "choose-" + id;
+    const name = document.createElement("span");
+    name.textContent = recipes[id].name;
+    const status = document.createElement("small");
+    const position = readProgress(id);
+    status.textContent = position === null ? "Start cooking" : "Continue — step " + (position + 1) + " of " + recipes[id].steps.length;
+    const cover = document.createElement("img");
+    cover.className = "recipe-cover";
+    cover.alt = ""; // The adjacent recipe name already labels this button.
+    cover.hidden = true;
+    button.append(cover, name, status);
+    showCover(cover, recipes[id].coverId);
+    button.addEventListener("click", () => openRecipe(id));
+    const meta=document.createElement("small");
+    meta.textContent=recipes[id].steps.length+" steps  ·  "+recipeDetails[id].servings;
+    button.insertBefore(meta,status);
+    status.textContent=(position===null?"View recipe":status.textContent)+"  →";
+    wrapper.append(button);
+    container.append(wrapper);
+  }
+}
+
+function renderRecipeDrafts() {
+  get("creator-storage-status").textContent = creatorStorageError;
+  const container = get("creator-drafts");
+  container.replaceChildren();
+  get("draft-title").hidden=container.hidden=!customRecipeDrafts.length;
+  if (!customRecipeDrafts.length) {
+    const empty = document.createElement("p");
+    empty.className = "help";
+    empty.textContent = "No recipe drafts yet. Use Create a recipe to begin.";
+    container.append(empty);
+  }
+  for (const draft of customRecipeDrafts) {
+    const card = document.createElement("article");
+    const title = document.createElement("h3");
+    title.textContent = draft.name || "Untitled recipe";
+    const status = document.createElement("p");
+    status.className = "help";
+    status.textContent = recipeProblem(draft) ? "Draft — finish its details to preview it." : "Local draft — ready to preview and cook.";
+    const controls = document.createElement("p");
+    controls.className = "controls";
+    const edit = document.createElement("button");
+    edit.type = "button";
+    edit.textContent = "Edit draft";
+    edit.addEventListener("click", () => openCreator(draft.id));
+    const previewButton = document.createElement("button");
+    previewButton.type = "button";
+    previewButton.textContent = "Preview recipe";
+    previewButton.disabled = Boolean(recipeProblem(draft));
+    previewButton.addEventListener("click", () => openRecipe(draft.id));
+    controls.append(edit, previewButton);
+    card.append(title, status, controls);
+    container.append(card);
+  }
+}
+
+// Build filters from the current recipe list, including creator recipes.
+function renderProfileFilters() {
+  const filters = get("profile-filters");
+  filters.replaceChildren();
+  for (const id of ["all", ...Object.keys(recipes)]) {
+    const button = document.createElement("button");
+    button.id = "filter-" + id;
+    button.type = "button";
+    button.textContent = id === "all" ? "All" : recipes[id].name;
+    button.setAttribute("aria-pressed", String(id === profileFilter));
+    button.addEventListener("click", function () {
+      profileFilter = id;
+      renderProfile();
+    });
+    filters.append(button);
+  }
+}
+
+function numberCreatorSteps() {
+  const rows = get("creator-steps").querySelectorAll("fieldset");
+  rows.forEach((row, index) => {
+    row.querySelector("legend").textContent = "Step " + (index + 1);
+    row.querySelector(".creator-remove-step").disabled = rows.length === 1;
+  });
+  get("creator-add-step").disabled = rows.length >= 30;
+}
+
+function addCreatorStep(step = { title: "", description: "" }, focus = false) {
+  if (get("creator-steps").children.length >= 30) return;
+  const row = get("creator-step-template").content.firstElementChild.cloneNode(true);
+  setupStepVideo(row, step);
+  row.querySelector(".creator-step-title").value = step.title;
+  row.querySelector(".creator-step-description").value = step.description;
+  row.querySelector(".creator-remove-step").addEventListener("click", function () {
+    if (get("creator-steps").children.length === 1) return;
+    clearEditorVideo(row);
+    row.remove();
+    creatorDirty = true;
+    numberCreatorSteps();
+    get("creator-add-step").focus();
+  });
+  get("creator-steps").append(row);
+  numberCreatorSteps();
+  if (focus) row.querySelector(".creator-step-title").focus();
+}
+
+function openCreator(id = null) {
+  stopMedia();
+  resetDraft();
+  creatorEditingId = id;
+  const draft = customRecipeDrafts.find(item => item.id === id);
+  get("creator-form").reset();
+  restoreCoverEditor(draft);
+  get("creator-steps").querySelectorAll("fieldset").forEach(clearEditorVideo);
+  get("creator-steps").replaceChildren();
+  get("creator-heading").textContent = draft ? "Edit recipe draft" : "Create a recipe";
+  get("creator-name").value = draft?.name || "";
+  get("creator-description").value = draft?.description || "";
+  get("creator-servings").value = draft?.servings || "";
+  get("creator-ingredients").value = draft?.ingredients.join("\n") || "";
+  get("creator-equipment").value = draft?.equipment.join("\n") || "";
+  for (const step of draft?.steps || [{ title: "", description: "" }]) addCreatorStep(step);
+  creatorDirty = false;
+  get("creator-status").textContent = creatorStorageError || "Save a draft whenever you need to pause.";
+  showScreen(get("recipe-creator"));
+  get("creator-name").focus();
+}
+
+// Convert one-item-per-line fields into arrays, removing empty lines.
+function creatorLines(id) {
+  return get(id).value.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+}
+
+async function saveCreatorRecipe(previewAfterSave = false) {
+  if (creatorBusy) return;
+  if (coverPending) { get("creator-status").textContent = "Wait for the cover photo preview to finish loading."; return; }
+  const form = get("creator-form");
+  if (!form.reportValidity()) return;
+  if (creatorStorageError) { get("creator-status").textContent = creatorStorageError; return; }
+  const id = creatorEditingId || "custom-" + (
+    typeof crypto.randomUUID === "function" ? crypto.randomUUID() : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2)
+  );
+  const draft = {
+    id: id,
+    coverId: coverFile ? "cover-" + newClipId() : coverId,
+    coverName: coverName,
+    name: get("creator-name").value.trim(),
+    description: get("creator-description").value.trim(),
+    servings: get("creator-servings").value.trim(),
+    ingredients: creatorLines("creator-ingredients"),
+    equipment: creatorLines("creator-equipment"),
+    steps: Array.from(get("creator-steps").querySelectorAll("fieldset"), row => ({
+      title: row.querySelector(".creator-step-title").value.trim(),
+      description: row.querySelector(".creator-step-description").value.trim(),
+      videoId: row.clip.file ? newClipId() : row.clip.id,
+      videoName: row.clip.name
+    })),
+    updatedAt: Date.now()
+  };
+  const problem = recipeProblem(draft);
+  if (previewAfterSave && problem) { get("creator-status").textContent = problem; return; }
+  const previous = customRecipeDrafts.find(item => item.id === id);
+  const updated = customRecipeDrafts.filter(item => item.id !== id);
+  updated.push(draft);
+  const rows = Array.from(get("creator-steps").querySelectorAll("fieldset"));
+  const added = rows.flatMap((row, index) => row.clip.file ? [{
+    id: draft.steps[index].videoId, blob: row.clip.file, name: row.clip.name
+  }] : []);
+  if (coverFile) added.push({ id: draft.coverId, blob: coverFile, name: coverName });
+  // Save media bytes first, then save the recipe's references to those bytes.
+  setCreatorBusy(true);
+  get("creator-status").textContent = "Saving draft and media…";
+  try {
+    if (added.length) await changeClips(added, []);
+    localStorage.setItem(customRecipesKey, JSON.stringify(updated));
+  } catch (error) {
+    // A failed save must not replace the previously saved recipe.
+    if (added.length) {
+      try { await changeClips([], added.map(clip => clip.id)); }
+      catch (cleanupError) { console.warn("Could not clean up unsaved clips.", cleanupError); }
+    }
+    setCreatorBusy(false);
+    get("creator-status").textContent = "Could not save this recipe. Your typing and selected videos are still here. Check browser storage and try again.";
+    return;
+  }
+  rows.forEach((row, index) => {
+    row.clip.id = draft.steps[index].videoId;
+    row.clip.file = null;
+    row.querySelector(".creator-video-file").value = "";
+    row.querySelector(".creator-video-status").textContent = row.clip.id
+      ? "Saved on this device: " + row.clip.name : "No video — this step will use text only.";
+  });
+  coverId = draft.coverId;
+  coverFile = null;
+  get("creator-cover-file").value = "";
+  get("creator-cover-status").textContent = coverId ? "Cover photo saved on this device." : "No cover photo selected.";
+  customRecipeDrafts = updated;
+  creatorEditingId = id;
+  creatorDirty = false;
+  // If instructions change, old step numbers may no longer mean the same thing.
+  let resetWarning = "";
+  if (previous && JSON.stringify(previous.steps) !== JSON.stringify(draft.steps)) {
+    try { localStorage.removeItem(id + "-guide-step"); }
+    catch { resetWarning = " Previous cooking progress could not be cleared."; }
+  }
+  installCreatorRecipes();
+  get("creator-heading").textContent = "Edit recipe draft";
+  get("creator-status").textContent = "Draft saved on this device." + (problem ? " " + problem : " Ready to preview.") + resetWarning;
+  // Only discard replaced clips after the new recipe has saved successfully.
+  const referenced = new Set(updated.flatMap(item => [item.coverId, ...item.steps.map(step => step.videoId)]));
+  const retired = [previous?.coverId, ...(previous?.steps || []).map(step => step.videoId)].filter(id => id && !referenced.has(id));
+  if (retired.length) {
+    try { await changeClips([], retired); }
+    catch (error) { console.warn("Draft saved, but unused video cleanup failed.", error); }
+  }
+  setCreatorBusy(false);
+  if (previewAfterSave) openRecipe(id);
+}
+
+get("create-recipe").addEventListener("click", () => openCreator());
+get("creator-form").addEventListener("input", () => { creatorDirty = true; });
+get("creator-add-step").addEventListener("click", function () { addCreatorStep(undefined, true); creatorDirty = true; });
+get("creator-form").addEventListener("submit", function (event) { event.preventDefault(); saveCreatorRecipe(); });
+get("creator-preview").addEventListener("click", () => saveCreatorRecipe(true));
+get("creator-menu").addEventListener("click", function () {
+  if (creatorBusy) return;
+  if (creatorDirty && !window.confirm("Leave this editor and discard unsaved changes?")) return;
+  creatorDirty = false;
+  coverRequest++;
+  coverPending = false;
+  clearCover(get("creator-cover-preview"));
+  get("creator-steps").querySelectorAll("fieldset").forEach(clearEditorVideo);
+  showMenu();
+  get("create-recipe").focus();
+});
+
+// STEP VIDEOS: large files belong in IndexedDB, not in text-only localStorage.
+// The recipe stores a small video ID; this database stores the actual file.
+let clipDatabasePromise = null;
+let creatorBusy = false;
+let busyControls = [];
+let playerVideoUrl = null;
+let playerVideoRequest = 0;
+
+function newClipId() {
+  return "clip-" + (typeof crypto.randomUUID === "function"
+    ? crypto.randomUUID() : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2));
+}
+
+function openClipDatabase() {
+  if (!clipDatabasePromise) {
+    clipDatabasePromise = new Promise((resolve, reject) => {
+      const request = indexedDB.open("recipe-guide-step-videos", 1);
+      request.onupgradeneeded = () => request.result.createObjectStore("videos", { keyPath: "id" });
+      let blocked = false;
+      request.onblocked = () => { blocked = true; reject(new Error("Close other recipe tabs and try again.")); };
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => {
+        if (blocked) { request.result.close(); return; }
+        request.result.onversionchange = () => { request.result.close(); clipDatabasePromise = null; };
+        resolve(request.result);
+      };
+    }).catch(error => { clipDatabasePromise = null; throw error; });
+  }
+  return clipDatabasePromise;
+}
+
+async function readClip(id) {
+  const database = await openClipDatabase();
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction("videos", "readonly");
+    const request = transaction.objectStore("videos").get(id);
+    transaction.oncomplete = () => resolve(request.result);
+    transaction.onabort = transaction.onerror = () => reject(transaction.error || new Error("Could not read video."));
+  });
+}
+
+async function changeClips(additions, removals) {
+  const database = await openClipDatabase();
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction("videos", "readwrite");
+    transaction.oncomplete = () => resolve();
+    transaction.onabort = transaction.onerror = () => reject(transaction.error || new Error("Could not save videos."));
+    const store = transaction.objectStore("videos");
+    try {
+      additions.forEach(clip => store.put(clip));
+      removals.forEach(id => store.delete(id));
+    } catch (error) { transaction.abort(); reject(error); }
+  });
+}
+
+function setCreatorBusy(busy) {
+  creatorBusy = busy;
+  get("creator-form").setAttribute("aria-busy", String(busy));
+  if (busy) {
+    busyControls = Array.from(get("creator-form").querySelectorAll("input, textarea, button"),
+      control => [control, control.disabled]);
+    busyControls.forEach(([control]) => { control.disabled = true; });
+  } else {
+    busyControls.forEach(([control, disabled]) => { control.disabled = disabled; });
+    busyControls = [];
+    numberCreatorSteps();
+  }
+}
+
+// Object URLs are temporary playback addresses. Releasing one does not delete a saved file.
+function clearEditorVideo(row) {
+  row.clip.request++;
+  const preview = row.querySelector(".creator-video-preview");
+  preview.pause();
+  preview.hidden = true;
+  preview.removeAttribute("src");
+  preview.load();
+  if (row.clip.url) URL.revokeObjectURL(row.clip.url);
+  row.clip.url = null;
+}
+
+function previewEditorClip(row, blob) {
+  const preview = row.querySelector(".creator-video-preview");
+  row.clip.url = URL.createObjectURL(blob);
+  preview.src = row.clip.url;
+  preview.hidden = false;
+  preview.load();
+}
+
+function setupStepVideo(row, step) {
+  row.clip = { id: step.videoId || null, name: step.videoName || "Video",
+    file: null, url: null, request: 0 };
+  const input = row.querySelector(".creator-video-file");
+  const status = row.querySelector(".creator-video-status");
+  const remove = row.querySelector(".creator-remove-video");
+  const preview = row.querySelector(".creator-video-preview");
+  preview.addEventListener("error", () => {
+    if (preview.getAttribute("src") && preview.error) {
+      status.textContent = "This clip could not play in this browser. Try another MP4 or WebM. Text instructions still work.";
+    }
+  });
+  preview.addEventListener("play", () => {
+    // Only one editor preview should play at a time.
+    get("creator-steps").querySelectorAll(".creator-video-preview").forEach(other => {
+      if (other !== preview) other.pause();
+    });
+  });
+  input.addEventListener("change", () => {
+    const file = input.files[0];
+    if (!file) return;
+    const supportedType = ["video/mp4", "video/webm"].includes(file.type) ||
+      (!file.type && /\.(mp4|webm)$/i.test(file.name));
+    if (!supportedType || !file.size || file.size > 50 * 1024 * 1024) {
+      status.textContent = "Choose a non-empty MP4 or WebM up to 50 MB. Your previous selection is unchanged.";
+      input.value = "";
+      return;
+    }
+    clearEditorVideo(row);
+    row.clip.file = file;
+    row.clip.id = null;
+    row.clip.name = file.name;
+    previewEditorClip(row, file);
+    status.textContent = "Selected: " + file.name + ". Play to check it, then save your draft.";
+    remove.disabled = false;
+    creatorDirty = true;
+  });
+  remove.addEventListener("click", () => {
+    clearEditorVideo(row);
+    row.clip.file = null;
+    row.clip.id = null;
+    row.clip.name = "";
+    input.value = "";
+    remove.disabled = true;
+    status.textContent = "Video removed from this draft. Save to keep this change.";
+    creatorDirty = true;
+  });
+  if (row.clip.id) {
+    remove.disabled = false;
+    status.textContent = "Loading saved video…";
+    const request = row.clip.request;
+    readClip(row.clip.id).then(clip => {
+      if (!row.isConnected || row.clip.request !== request) return;
+      if (!clip?.blob) throw new Error("Saved clip is missing.");
+      previewEditorClip(row, clip.blob);
+      status.textContent = "Saved on this device: " + row.clip.name;
+    }).catch(error => {
+      if (row.isConnected && row.clip.request === request) {
+        status.textContent = "Saved video is unavailable. Choose it again or remove it. Your text is still safe.";
+      }
+    });
+  }
+}
+
+function clearPlayerVideo() {
+  playerVideoRequest++;
+  video.pause();
+  video.hidden = true;
+  video.removeAttribute("src");
+  video.load();
+  if (playerVideoUrl) URL.revokeObjectURL(playerVideoUrl);
+  playerVideoUrl = null;
+  get("step-video-status").textContent = "";
+}
+
+async function displayStepVideo(step) {
+  const request = playerVideoRequest;
+  const status = get("step-video-status");
+  if (step.videoId) {
+    status.textContent = "Loading step video…";
+    try {
+      const clip = await readClip(step.videoId);
+      // Ignore late results if the cook has already moved to another step or screen.
+      if (request !== playerVideoRequest) return;
+      if (!clip?.blob) throw new Error("Saved video is missing.");
+      playerVideoUrl = URL.createObjectURL(clip.blob);
+      video.src = playerVideoUrl;
+    } catch (error) {
+      if (request === playerVideoRequest) status.textContent = "Video unavailable on this browser. You can continue using the written instruction.";
+      return;
+    }
+  } else if (step.video) {
+    video.src = step.video;
+  } else { return; }
+  video.hidden = false;
+  status.textContent = "";
+  video.load();
+}
+
+video.addEventListener("error", () => {
+  if (video.getAttribute("src") && video.error) {
+    video.hidden=true;
+    get("step-video-status").textContent = video.src.startsWith("blob:")?"Video unavailable. Follow the written step.":"";
+  }
+});
+
+// A cover belongs to the entire recipe. Store its file alongside other media,
+// and only a small ID in the recipe's text data. Older recipes need no migration.
+let coverId = null, coverFile = null, coverName = "";
+let coverPending = false, coverRequest = 0;
+const coverStates = new WeakMap();
+
+function clearCover(image) {
+  const state = coverStates.get(image);
+  if (state?.url) URL.revokeObjectURL(state.url);
+  coverStates.set(image, { request: (state?.request || 0) + 1, url: null });
+  image.hidden = true;
+  image.removeAttribute("src");
+}
+
+function setCoverBlob(image, blob) {
+  clearCover(image);
+  const state = coverStates.get(image);
+  state.url = URL.createObjectURL(blob);
+  image.onerror = () => { if (coverStates.get(image) === state) clearCover(image); };
+  image.src = state.url;
+  image.hidden = false;
+}
+
+async function showCover(image, id) {
+  clearCover(image);
+  if (!id) return;
+  const state = coverStates.get(image);
+  try {
+    const saved = await readClip(id);
+    if (coverStates.get(image) !== state || !image.isConnected) return;
+    if (saved?.blob) setCoverBlob(image, saved.blob);
+  } catch (error) { console.warn("Cover unavailable; recipe text remains usable.", error); }
+}
+
+function restoreCoverEditor(draft) {
+  const request = ++coverRequest;
+  coverPending = false;
+  coverId = draft?.coverId || null;
+  coverName = draft?.coverName || "";
+  coverFile = null;
+  clearCover(get("creator-cover-preview"));
+  get("creator-cover-remove").disabled = !coverId;
+  get("creator-cover-status").textContent = coverId ? "Loading saved cover…" : "No cover photo selected.";
+  if (!coverId) return;
+  readClip(coverId).then(saved => {
+    if (request !== coverRequest) return;
+    if (!saved?.blob) throw new Error("Missing cover");
+    setCoverBlob(get("creator-cover-preview"), saved.blob);
+    get("creator-cover-status").textContent = "Saved cover: " + (coverName || "Photo");
+  }).catch(() => {
+    if (request === coverRequest) get("creator-cover-status").textContent = "Saved cover unavailable. Choose another photo or remove it.";
+  });
+}
+
+// Decode before accepting a selection, so a broken image cannot replace a good cover.
+function validateCover(file) {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    const url = URL.createObjectURL(file);
+    const finish = error => {
+      clearTimeout(timer); image.onload = image.onerror = null;
+      URL.revokeObjectURL(url);
+      error ? reject(error) : resolve();
+    };
+    const timer = setTimeout(() => finish(new Error("Photo took too long to open.")), 10000);
+    image.onload = () => finish(image.naturalWidth ? null : new Error("Empty image"));
+    image.onerror = () => finish(new Error("Unreadable image"));
+    image.src = url;
+  });
+}
+
+get("creator-cover-file").addEventListener("change", async function () {
+  const file = this.files[0];
+  if (!file || creatorBusy) return;
+  const status = get("creator-cover-status");
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || !file.size || file.size > 10 * 1024 * 1024) {
+    status.textContent = "Choose a JPG, PNG or WebP up to 10 MB. Your previous cover is unchanged.";
+    this.value = "";
+    return;
+  }
+  const request = ++coverRequest;
+  coverPending = true;
+  status.textContent = "Checking photo…";
+  try {
+    await validateCover(file);
+    if (request !== coverRequest) return;
+    coverFile = file; coverId = null; coverName = file.name;
+    setCoverBlob(get("creator-cover-preview"), file);
+    get("creator-cover-remove").disabled = false;
+    creatorDirty = true;
+    status.textContent = "Selected: " + file.name + ". Save your draft to keep this cover.";
+  } catch {
+    if (request === coverRequest) status.textContent = "This photo could not open. Choose another image. Your previous cover is unchanged.";
+  } finally {
+    if (request === coverRequest) { coverPending = false; this.value = ""; }
+  }
+});
+
+get("creator-cover-remove").addEventListener("click", () => {
+  coverRequest++; coverPending = false;
+  coverId = null; coverFile = null; coverName = "";
+  clearCover(get("creator-cover-preview"));
+  get("creator-cover-file").value = "";
+  get("creator-cover-remove").disabled = true;
+  get("creator-cover-status").textContent = "Cover removed from this draft. Save to keep this change.";
+  creatorDirty = true;
+});
+
+// Extractive question answering. No generated instructions or network requests.
+function lookup(id, index, question, steps=recipes[id].steps) {
+  const info=recipeDetails[id];
+  const q=question.toLowerCase().replace(/what[’']?s\b/g,"what is").replace(/^(please |can you tell me |could you tell me )/,"").replace(/[^a-z0-9]+/g," ").trim();
+  const miss={key:"skip", text:"I couldn’t verify that from this recipe. Try a specific ingredient or ask “What’s next?”."};
+  const step=i=>steps[i]?{key:"s"+i,text:steps[i].description,label:"Step "+(i+1)}:miss;
+  if (/^(what s next|what is next|next step|what do i do next|what comes next|next)$/.test(q))
+    return steps[index+1]?step(index+1):{key:"end",text:"You’re on the last step."};
+  if (/^(repeat|where was i|current step|what step am i on|repeat this step)$/.test(q)) return step(index);
+  if (/^(previous step|what did i just do|go back)$/.test(q)) return step(index-1);
+  if (/^(ingredients|list ingredients|what ingredients do i need)$/.test(q))
+    return {key:"list",label:"Ingredients",text:info.ingredients.join("\n")};
+  if(/^(what )?(tools|equipment|utensils)( do i need)?$/.test(q))return {key:"tools",label:"Equipment",text:info.equipment.join("\n")};
+  if(/^(how many (servings|people)|servings|how many does this serve)$/.test(q))return {key:"size",label:"Servings",text:info.servings};
+  const jump=q.match(/^(?:show me |what is )?step (\d+)$/);
+  if(jump)return step(Number(jump[1])-1);
+  if(/^(what do i need|show me the ingredients|what are the ingredients|what s in this recipe)$/.test(q))return {key:"list",label:"Ingredients",text:info.ingredients.join("\n")};
+  if(q && !/\d/.test(q)){
+    const rows=info.ingredients.filter(line=>(" "+line.toLowerCase().replace(/[^a-z0-9]+/g," ")+" ").includes(" "+q+" "));
+    if(rows.length===1)return {key:"item",label:"Ingredient",text:rows[0]};
+  }
+  // Restrict quantity questions to ingredient records and method questions to steps.
+  const amount=/^(how much|how many|quantity of|amount of)\b/.test(q);
+  const method=/^(how do i|how should i|when do i|when should i|which step|where do i)\b/.test(q);
+  if(!amount && !method) return miss;
+  const stop=new Set("how much many grams of quantity amount the a an i need do should when which step where to use is there for this recipe my in go does into it me please".split(" "));
+  const terms=t=>(t.toLowerCase().match(/[a-z]+/g)||[]).filter(w=>!stop.has(w));
+  const query=[...new Set(terms(q))];
+  if(!query.length)return miss;
+  const docs=(amount?info.ingredients.map((text,i)=>({text,key:"i"+i,label:"Ingredient "+(i+1)})):steps.map((_,i)=>step(i)));
+  const tokens=docs.map(d=>terms(d.text));
+  // Binary term frequency, smoothed inverse document frequency, cosine similarity.
+  const weights=new Map();
+  for(const word of new Set(tokens.flat().concat(query))){
+    const count=tokens.filter(row=>row.includes(word)).length;
+    weights.set(word,1+Math.log((1+docs.length)/(1+count)));
+  }
+  const square=w=>weights.get(w)**2;
+  const sum=words=>words.reduce((a,w)=>a+square(w),0);
+  const ranked=docs.map((d,i)=>{
+    const row=[...new Set(tokens[i])];
+    const overlap=query.filter(w=>row.includes(w));
+    const score=sum(overlap)/Math.sqrt(sum(query)*sum(row)||1);
+    return {...d,score,complete:overlap.length===query.length};
+  }).sort((a,b)=>b.score-a.score);
+  const matches=ranked.filter(d=>d.complete);
+  if(matches.length!==1) return miss;
+  return {...matches[0],trace:"Matched “"+query.join(" · ")+"” across "+docs.length+" lines. Cosine similarity "+matches[0].score.toFixed(2)+" (not a probability)."};
+}
+function askRecipe(raw){
+  const field=get("question"), answer=get("answer"), q=raw.trim();
+  answer.replaceChildren();
+  get("trace").textContent="";
+  if(!q){
+    answer.textContent="Type a question or choose one below.";
+    field.focus();
+    return;
+  }
+  const title=document.createElement("small"), body=document.createElement("div");
+  title.textContent=q;
+  try{
+    const water=currentRecipeId==="pasta"&&/water/i.test(q)&&/too much|added|extra|more|watery|excess/i.test(q);
+    const result=water?{text:"Choose where the water went in Adjust recipe above. You can review the changes before applying them."}:lookup(currentRecipeId,currentStep,q,activeSteps(currentRecipeId));
+    if(water)get("adjust").open=true;
+    body.textContent=(result.label?result.label+" · ":"")+result.text;
+    get("trace").textContent=result.trace||"Recipe shortcut or text lookup.";
+    field.value="";
+  }catch(error){
+    body.textContent="Search couldn’t load this recipe. Reopen it and try again.";
+    console.error(error);
+  }
+  answer.append(title,body);
+  field.blur();
+  answer.scrollIntoView({block:"nearest"});
+}
+get("askForm").addEventListener("submit",event=>{
+  event.preventDefault();
+  askRecipe(get("question").value);
+});
+for(const id of ["example","supplies","ahead"]){
+  get(id).onclick=()=>askRecipe(get(id).textContent);
+}
+get("evaluate").onclick=()=>{
+ const cases=[
+ ["pasta",0,"How much butter do I need?","i1"],
+ ["pasta",0,"How many grams of Parmesan?","i2"],
+ ["pasta",0,"When do I reserve water?","s0"],
+ ["pasta",1,"What's next?","s2"],
+ ["shawarma",2,"Where was I?","s2"],
+ ["shawarma",0,"How much filling?","i1"],
+ ["shawarma",0,"How do I fold the sides?","s2"],
+ ["shawarma",2,"Next step","end"],
+ ["shawarma",1,"How much butter?","skip"],
+ ["pasta",1,"How much water?","skip"],
+ ["pasta",0,"How much garlic butter?","skip"],
+ ["pasta",0,"Can I replace the butter?","skip"]
+ ];
+ let passed=0;
+ const rows=cases.map(([id,i,q,expected])=>{
+   const actual=lookup(id,i,q).key, ok=actual===expected;
+   if(ok)passed++;
+   return (ok?"✓ ":"✗ ")+q+" → "+actual+(ok?"":" (expected "+expected+")");
+ });
+ get("results").textContent=passed+"/"+cases.length+" sample checks passed\ns = step, i = ingredient (from 0)\nskip = declined\n"+rows.join("\n");
+};
+
+// Initialise the menu after built-in details and saved creator recipes exist.
+showMenu();
+
+  </script>
+</body>
+</html>

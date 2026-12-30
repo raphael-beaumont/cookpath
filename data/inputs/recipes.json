@@ -1,0 +1,158 @@
+{
+  "pasta": {
+    "name": "Butter pappardelle",
+    "time": "15 min",
+    "liquid": "pasta water",
+    "target": 30,
+    "ingredients": [
+      [
+        "  Pappardelle ",
+        "0.10",
+        "kg"
+      ],
+      [
+        "Butter",
+        "15",
+        "grams"
+      ],
+      [
+        "Reserved   pasta water",
+        "2",
+        "tablespoons"
+      ],
+      [
+        "Parmigiano Reggiano",
+        20,
+        "G"
+      ],
+      [
+        "Truffle oil",
+        1,
+        "drizzle"
+      ]
+    ],
+    "steps": [
+      [
+        "Cook the ribbons",
+        "Boil {0} of pappardelle in salted water according to the packet. Reserve a mug of cooking water, then drain."
+      ],
+      [
+        "Make the sauce",
+        "Melt {1} of butter over low heat. Stir in {2} of the reserved pasta water until glossy."
+      ],
+      [
+        "Fold in the cheese",
+        "Take the pan off the heat. Toss the pasta with the sauce, then gradually mix in {3} of finely grated Parmesan."
+      ],
+      [
+        "Finish and serve",
+        "Check the texture. Add a small splash of reserved water only if needed. Finish with {4} of truffle oil and serve."
+      ]
+    ],
+    "notes": [
+      [
+        "Pasta water",
+        "Why reserve pasta water starch save cooking liquid silky emulsify bind glossy butter sauce",
+        "The starch in pasta water helps butter and water bind into a glossy sauce. Reserving a mug gives you extra liquid to loosen the pasta later."
+      ],
+      [
+        "Gentle heat",
+        "Why turn off heat Parmesan cheese clump grainy grated melt split curdle",
+        "High heat can make Parmesan clump. Finely grated cheese melts more evenly off the heat of the hob, reducing the risk of clumps."
+      ],
+      [
+        "Finishing oil",
+        "Why add truffle oil last finish aroma",
+        "Truffle oil has a delicate aroma. Adding it at the end helps preserve the aroma."
+      ],
+      [
+        "Thin sauce",
+        "too thin watery loose runny excess water dilute reduce remove",
+        "Extra water dilutes the sauce. Before adding cheese, gentle heat helps excess water evaporate so the sauce thickens."
+      ],
+      [
+        "Thick sauce",
+        "too dry sticky thick stiff loosen",
+        "A small splash of starchy water can loosen a thick sauce. Toss off the heat and check the texture before adding more."
+      ],
+      [
+        "Measuring",
+        "tablespoon tbsp ml measure",
+        "One metric tablespoon is 15 ml. Measure the water for the sauce separately from the water in the pasta pot."
+      ]
+    ]
+  },
+  "oats": {
+    "name": "Banana porridge",
+    "time": "10 min",
+    "liquid": "milk",
+    "target": 200,
+    "ingredients": [
+      [
+        "Rolled oats",
+        "0.04",
+        "kilograms"
+      ],
+      [
+        "Milk",
+        "0.2",
+        "litres"
+      ],
+      [
+        " Banana",
+        1,
+        "each"
+      ],
+      [
+        "Cinnamon",
+        1,
+        "pinch"
+      ]
+    ],
+    "steps": [
+      [
+        "Measure the oats",
+        "Tip {0} of rolled oats into a small saucepan. Keep the banana and cinnamon for the end."
+      ],
+      [
+        "Simmer gently",
+        "Add {1} of milk. Bring to a gentle simmer and stir often for about 5 minutes, or follow the oat packet."
+      ],
+      [
+        "Let it settle",
+        "Take the pan off the heat. Rest for a minute, then check that the oats are tender and creamy."
+      ],
+      [
+        "Top and serve",
+        "Slice the banana over the porridge. Add {3} of cinnamon and serve."
+      ]
+    ],
+    "notes": [
+      [
+        "Resting oats",
+        "why rest sit thicken wait soak absorb",
+        "Oats keep absorbing milk as they rest. A short rest makes porridge thicker without more heat."
+      ],
+      [
+        "Gentle heat",
+        "why stir simmer low scorch milk burn",
+        "Milk can catch on the bottom of the pan. Gentle heat and regular stirring help prevent scorching."
+      ],
+      [
+        "Thin porridge",
+        "too thin runny watery loose milk extra thicken",
+        "Oats soften as they absorb liquid. A short rest can thicken loose porridge before you decide whether it needs more cooking."
+      ],
+      [
+        "Thick porridge",
+        "too dry thick stiff sticky loosen",
+        "Small additions of milk loosen thick porridge. Stir between additions to check the texture."
+      ],
+      [
+        "Banana",
+        "why banana last finish slices",
+        "Adding the banana last keeps the slices intact. The banana adds sweetness to the oats."
+      ]
+    ]
+  }
+}
